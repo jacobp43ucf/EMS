@@ -1,7 +1,11 @@
 from fastapi import FastAPI
+from app.router.health import router as health_router
 
-app = FastAPI()
 
-@app.get("/health") # is health check endpoint or API
-def health_check():
-    return {"status": "ok"}
+
+def create_app() -> FastAPI:
+    app = FastAPI()
+    app.include_router(health_router)
+    return app
+
+app = create_app()

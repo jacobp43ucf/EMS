@@ -6,4 +6,4 @@ run:
 	uvicorn app.main:app --reload
 
 test:
-	pytest test/
+	python -m pytest tests/
