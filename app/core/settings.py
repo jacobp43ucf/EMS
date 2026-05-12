@@ -9,3 +9,5 @@ class Settings(BaseSettings):
     mongo_url: str
     mongo_db_name: str
     mongo_test_db_name: str
+
+settings = Settings()
