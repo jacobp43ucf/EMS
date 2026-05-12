@@ -16,4 +16,10 @@ async def test_db():
     client = AsyncMongoMockClient()
     db = client[settings.MONGO_TEST_DB_NAME]
     yield db
-    await client.drop_database(settings.MONGO_TEST_DB_NAME)
+
+@pytest_asyncio.fixture()
+async def db():
+    client = AsyncMongoMockClient()
+    db = client[settings.MONGO_DB_NAME]
+    yield db
+
