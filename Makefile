@@ -7,3 +7,6 @@ run:
 
 test:
 	python -m pytest tests/
+
+test-cov:
+	pytest --cov=app tests/

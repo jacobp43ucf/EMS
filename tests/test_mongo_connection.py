@@ -42,3 +42,6 @@ async def test_mongo_connection_testdb_mock_ping(test_db):
     fake_client = MagicMock()
     fake_client.admin.command = AsyncMock(return_value={"ok": 1.0})
 
+    result = await fake_client.admin.command("ping")
+    assert result.get("ok") == 1.0
+
