@@ -1,3 +1,6 @@
+import datetime
+from typing import Optional
+
 from pydantic import BaseModel, EmailStr, Field
 
 class Employee(BaseModel):
@@ -15,7 +18,7 @@ class EmployeeCreate(BaseModel):
     department: str = Field(..., example="Engineering")
     position: str = Field(..., example="Software Engineer")
     status: str = Field(default="Active", example="Active")
-    createdAt: datetime = Field(default_factory= lambda: datetime.now(datetime.timezone.utc), example="2023-01-01T00:00:00Z")
+    createdAt: datetime.datetime = Field(default_factory= lambda: datetime.now(datetime.timezone.utc), example="2023-01-01T00:00:00Z")
 
 class EmployeeUpdate(BaseModel):
     employeeId: Optional[str] = Field(..., example="EMP12345")
@@ -24,8 +27,13 @@ class EmployeeUpdate(BaseModel):
     department: Optional[str] = Field(..., example="Engineering")
     position: Optional[str] = Field(..., example="Software Engineer")
     status: Optional[str] = Field(default="Active", example="Active")
-    createdAt: Optional[datetime] = Field(default_factory= lambda: datetime.now(datetime.timezone.utc), example="2023-01-01T00:00:00Z")
+    createdAt: Optional[datetime.datetime] = Field(default_factory= lambda: datetime.now(datetime.timezone.utc), example="2023-01-01T00:00:00Z")
 
 class EmployeeResponse(BaseModel):
-    employee: str
-    createdAt: datetime = Field(default_factory= lambda: datetime.now(datetime.timezone.utc), example="2023-01-01T00:00:00Z")
+    employeeId: str
+    name: str
+    email: str
+    department: str
+    position: str
+    status: str
+    createdAt: str
