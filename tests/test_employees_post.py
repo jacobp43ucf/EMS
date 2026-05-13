@@ -43,3 +43,34 @@ async def test_create_employee_missing_required_field(client):
     del invalid_employee["employeeId"]  # Remove required field
     response = await client.post("/employees", json=invalid_employee)
     assert response.status_code == 422  # Unprocessable Entity
+
+@pytest.mark.asyncio
+async def test_create_employee_invalid_email(client):
+    invalid_employee = VALID_EMPLYOYEE.copy()
+    invalid_employee["email"] = "invalid-email"  # Invalid email format
+
+    response = await client.post("/employees", json=invalid_employee)
+    assert response.status_code == 422  # Unprocessable Entity
+    assert "email" in response.json()["detail"][0]["loc"]  # Check that the error is related to the email field
+
+# Validation test - short name field DRIVING TEST
+@pytest.mark.asyncio
+async def test_create_employee_short_name(client):
+    invalid_employee = VALID_EMPLYOYEE.copy()
+    invalid_employee1 = VALID_EMPLYOYEE.copy()
+    invalid_employee2 = VALID_EMPLYOYEE.copy()
+    invalid_employee["name"] = ""  # Too short
+    invalid_employee1["name"] = "J"  # Too short
+    invalid_employee2["name"] = "JP"  # Allowed
+
+    response = await client.post("/employees", json=invalid_employee)
+    response1 = await client.post("/employees", json=invalid_employee1)
+    response2 = await client.post("/employees", json=invalid_employee2)
+
+    assert response.status_code == 422  # Unprocessable Entity
+    assert response1.status_code == 422  # Unprocessable Entity
+    assert response2.status_code == 201  # Created
+
+    assert "name" in response.json()["detail"][0]["loc"]  # Check that the error is related to the name field
+    assert "name" in response1.json()["detail"][0]["loc"]  
+    assert "name" in response2.json()["detail"][0]["loc"]
