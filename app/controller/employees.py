@@ -8,5 +8,8 @@ class EmployeeController:
         self.repo = repo
     
     async def create_employee(self, payload: EmployeeCreate) -> EmployeeResponse:
+        existing_employee = await self.repo.find_by_employee_id(payload.employeeId)
+        if existing_employee:
+            raise ValueError("Employee with this ID already exists.")
         employee = await self.repo.create(payload)
         return EmployeeResponse(**employee.dict())
