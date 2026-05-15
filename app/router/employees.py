@@ -1,9 +1,26 @@
 from fastapi import APIRouter, Depends, status
-from app.models.employees import EmployeeResponse, EmployeeCreate
+from app.models.employees import EmployeeResponse, EmployeeCreate, EmployeeUpdate
 from app.controller.employees import EmployeeController
 from app.dependencies import get_employee_controller
 
 router = APIRouter(prefix="/employees", tags=["employees"])
+
+@router.get("", status_code=status.HTTP_200_OK, response_model=list[EmployeeResponse])
+async def get_all_employees(controller: EmployeeController = Depends(get_employee_controller)) -> list[EmployeeResponse]:
+    return await controller.get_all_employees()
+
+@router.get("/{employee_id}", status_code=status.HTTP_200_OK, response_model=EmployeeResponse)
+async def get_employee(employee_id: str, controller: EmployeeController = Depends(get_employee_controller)) -> EmployeeResponse:
+    return await controller.get_employee(employee_id)
+
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=EmployeeResponse)
 async def create_employee(payload: EmployeeCreate, controller: EmployeeController = Depends(get_employee_controller)) -> EmployeeResponse:
     return await controller.create_employee(payload)
+
+@router.put("/{employee_id}", status_code=status.HTTP_200_OK, response_model=EmployeeResponse)
+async def update_employee(employee_id: str, payload: EmployeeUpdate, controller: EmployeeController = Depends(get_employee_controller)) -> EmployeeResponse:
+    return await controller.update_employee(employee_id, payload)
+
+@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_employee(employee_id: str, controller: EmployeeController = Depends(get_employee_controller)) -> None:
+    await controller.delete_employee(employee_id)

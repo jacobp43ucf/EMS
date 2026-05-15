@@ -38,7 +38,7 @@ async def test_create_employee_persistence(client, test_db):
     # Re-check on Pydantic model
 
 @pytest.mark.asyncio
-async def test_create_employee_missing_required_field(client):
+async def test_create_employee_none_required_field(client):
     invalid_employee = VALID_EMPLYOYEE.copy()
     del invalid_employee["employeeId"]  # Remove required field
     response = await client.post("/employees", json=invalid_employee)
@@ -72,5 +72,15 @@ async def test_create_employee_short_name(client):
     assert response2.status_code == 201  # Created
 
     assert "name" in response.json()["detail"][0]["loc"]  # Check that the error is related to the name field
-    assert "name" in response1.json()["detail"][0]["loc"]  
-    assert "name" in response2.json()["detail"][0]["loc"]
+    assert "name" in response1.json()["detail"][0]["loc"]
+
+# Duplicate employeeId test - should return 409 conflict
+@pytest.mark.asyncio
+async def test_create_employee_duplicate_employeeId(client, test_db):
+    # Create employee
+    response1 = await client.post("/employees", json=VALID_EMPLYOYEE)
+    assert response1.status_code == 201
+    
+    # Try to create another employee with the same employeeId
+    response2 = await client.post("/employees", json=VALID_EMPLYOYEE)
+    assert response2.status_code == 409  # Conflict
