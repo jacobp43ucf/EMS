@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status
 from passlib.context import CryptContext
+from Backend.app.models.users import ActivityLogEntry, UserInDB
 from app.models.employees import LoginRequest, LoginResponse, UserRegister, UserResponse
 from app.repository.auth import AuthRepository
 from app.auth.utils import create_access_token
@@ -33,8 +34,6 @@ class AuthController:
         token = create_access_token(email=user["email"], roles=[])
         return LoginResponse(access_token=token)
 
-    async def get_me(self, email: str) -> UserResponse:
-        user = await self.repo.find_by_email(email)
-        if not user:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-        return UserResponse(id=str(user.get("_id", "")), email=user["email"])
+    async def get_me(self, user: UserInDB) -> UserResponse:
+        await self.user_repo.append_activity_log(user.email, ActivityLogEntry(action="get_me", timestamp=datetime.utcnow()))
+        return UserResponse(id=user.id, email=user.email, roles=user.roles)

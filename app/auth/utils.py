@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from http.client import HTTPException
 
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -24,3 +25,9 @@ def create_access_token(email: str, roles: list[str]) -> str:
 
 def decode_access_token(token: str) -> dict:
     return jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+
+_CREDENTIALS_EXCEPTION = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="Invalid credentials or missing token",
+    headers={"WWW-Authenticate": "Bearer"},
+)
