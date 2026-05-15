@@ -8,7 +8,7 @@ async def registered_user(client):
     # Register the user before running the test
     response = await client.post("/auth/register", json=VALID_USER)
     assert response.status_code == 201
-    return response.json()
+    return VALID_USER  # Return credentials so login can use email + password
 
 @pytest.mark.asyncio
 async def test_login_user_with_valid_credentials(client, registered_user):

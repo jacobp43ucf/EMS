@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from motor.motor_asyncio import AsyncIOMotorClient
 from app.core.settings import settings
 from app.main import app
-from app.dependencies import get_employee_controller, get_auth_controller
+from app.dependencies import get_employee_controller, get_auth_controller, get_current_email
 from app.controller.employees import EmployeeController
 from app.controller.auth import AuthController
 from app.repository.employees import EmployeeRepository
@@ -112,16 +112,39 @@ async def client(test_db):
         return {"id": user_id, "email": payload.email}
     
     mock_auth_controller.register = AsyncMock(side_effect=register_side_effect)
+
+    async def login_side_effect(payload):
+        if payload.email not in created_emails:
+            raise HTTPException(status_code=401, detail="Invalid email or password")
+        return {"access_token": "mock_token_for_" + payload.email, "token_type": "bearer"}
+
+    mock_auth_controller.login = AsyncMock(side_effect=login_side_effect)
+
+    async def get_me_side_effect(email):
+        if email not in created_emails:
+            raise HTTPException(status_code=404, detail="User not found")
+        return {"id": "user_id_1", "email": email}
+
+    mock_auth_controller.get_me = AsyncMock(side_effect=get_me_side_effect)
     
     # Override dependency injection
     async def override_get_employee_controller():
         return mock_controller
-    
+
     async def override_get_auth_controller():
         return mock_auth_controller
-    
+
+    from fastapi import Request
+    async def override_get_current_email(request: Request):
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer mock_token_for_"):
+            return auth_header[len("Bearer mock_token_for_"):]
+        from fastapi import HTTPException
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
     app.dependency_overrides[get_employee_controller] = override_get_employee_controller
     app.dependency_overrides[get_auth_controller] = override_get_auth_controller
+    app.dependency_overrides[get_current_email] = override_get_current_email
     
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
