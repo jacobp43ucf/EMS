@@ -1,9 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import APIRouter, Depends, status
 from app.models.employees import LoginRequest, LoginResponse, UserRegister, UserResponse
 from app.controller.auth import AuthController
 from app.dependencies import get_auth_controller, get_current_email
-from jose import JWTError
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -14,6 +12,7 @@ async def register(
     controller: AuthController = Depends(get_auth_controller)
 ) -> UserResponse:
     return await controller.register(payload)
+
 
 @router.post("/login", status_code=status.HTTP_200_OK, response_model=LoginResponse)
 async def login(
